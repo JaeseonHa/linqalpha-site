@@ -466,8 +466,7 @@
         }
 
         /* =============================================
-           [8] TRUST — Harvey: security section
-           badges on dark bg
+           [8] TRUST — Certificates + Partnerships
            ============================================= */
         .trust {
             padding: 80px 32px;
@@ -477,57 +476,64 @@
         .trust-inner {
             max-width: 1000px;
             margin: 0 auto;
-            display: grid;
-            grid-template-columns: 1fr 1.2fr;
-            gap: 48px;
-            align-items: start;
         }
-        .trust-text h3 {
-            font-family: var(--sans);
-            font-size: 32px;
-            font-weight: 500;
-            color: var(--text);
-            letter-spacing: -0.32px;
-            margin-bottom: 16px;
-        }
-        .trust-text p {
-            font-family: var(--sans);
-            font-size: 16px;
+        .trust-section-title {
+            font-family: var(--serif);
+            font-size: 24px;
             font-weight: 400;
-            color: var(--gray-500);
-            line-height: 1.6;
+            color: var(--text);
+            text-align: center;
+            margin-bottom: 24px;
         }
-        .trust-badges {
+        .trust-row {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 16px;
+            gap: 2px;
+            margin-bottom: 48px;
         }
-        .trust-badge {
+        .trust-card {
+            background: var(--bg-gray-900);
+            padding: 48px 32px 32px;
             display: flex;
+            flex-direction: column;
             align-items: center;
-            gap: 12px;
-            padding: 16px;
-            border: 1px solid rgba(250, 250, 249, 0.08);
-            border-radius: 4px;
+            text-align: center;
+            gap: 24px;
         }
-        .trust-badge-icon {
-            width: 32px;
-            height: 32px;
-            flex-shrink: 0;
+        .trust-card:first-child { border-radius: 8px 0 0 8px; }
+        .trust-card:last-child { border-radius: 0 8px 8px 0; }
+        .trust-card-icon {
+            height: 64px;
             display: flex;
             align-items: center;
             justify-content: center;
         }
-        .trust-badge-icon svg {
-            width: 20px;
-            height: 20px;
-            color: var(--gray-500);
+        .trust-card-icon svg {
+            height: 56px;
+            width: auto;
+            color: var(--text);
         }
-        .trust-badge-name {
+        .trust-card-name {
             font-family: var(--sans);
-            font-size: 14px;
+            font-size: 15px;
             font-weight: 500;
             color: var(--text);
+        }
+        .trust-card-logos {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            height: 64px;
+        }
+        .trust-card-logos svg {
+            height: 28px;
+            width: auto;
+            color: var(--gray-400);
+        }
+        .trust-card-logos .logo-divider {
+            width: 1px;
+            height: 28px;
+            background: var(--gray-700);
         }
 
         /* =============================================
@@ -771,39 +777,64 @@
         </div>
     </section>
 
-    <!-- [8] TRUST -->
+    <!-- [8] TRUST — Certificates + Partnerships -->
     <section class="trust" id="security">
         <div class="trust-inner fade-in">
-            <div class="trust-text">
-                <h3>Enterprise-grade security and controls</h3>
-                <p>LinqAlpha meets the highest industry standards for security and compliance. Built on institutional-grade financial data with full data isolation.</p>
-            </div>
-            <div class="trust-badges">
-                <div class="trust-badge">
-                    <div class="trust-badge-icon">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+
+            <!-- Certificates -->
+            <h3 class="trust-section-title">Certificates</h3>
+            <div class="trust-row">
+                <div class="trust-card">
+                    <div class="trust-card-icon">
+                        <svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="40" cy="32" r="20"/><ellipse cx="40" cy="32" rx="30" ry="20"/>
+                            <line x1="40" y1="12" x2="40" y2="52"/><line x1="10" y1="32" x2="70" y2="32"/>
+                            <path d="M20 20 Q40 40 60 20"/><path d="M20 44 Q40 24 60 44"/>
+                            <text x="20" y="72" font-family="Inter,sans-serif" font-size="18" font-weight="700" fill="currentColor" stroke="none">ISO</text>
+                        </svg>
                     </div>
-                    <span class="trust-badge-name">SOC 2 Type II</span>
+                    <span class="trust-card-name">ISO 27001</span>
                 </div>
-                <div class="trust-badge">
-                    <div class="trust-badge-icon">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                <div class="trust-card">
+                    <div class="trust-card-icon">
+                        <svg viewBox="0 0 80 80" fill="none">
+                            <circle cx="40" cy="36" r="24" stroke="currentColor" stroke-width="2"/>
+                            <circle cx="40" cy="36" r="18" stroke="currentColor" stroke-width="1.5"/>
+                            <text x="22" y="34" font-family="Inter,sans-serif" font-size="10" font-weight="700" fill="currentColor">AICPA</text>
+                            <text x="27" y="46" font-family="Inter,sans-serif" font-size="9" font-weight="500" fill="currentColor">SOC</text>
+                        </svg>
                     </div>
-                    <span class="trust-badge-name">Data Isolation</span>
-                </div>
-                <div class="trust-badge">
-                    <div class="trust-badge-icon">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
-                    </div>
-                    <span class="trust-badge-name">FactSet Partner</span>
-                </div>
-                <div class="trust-badge">
-                    <div class="trust-badge-icon">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
-                    </div>
-                    <span class="trust-badge-name">Citation Trail</span>
+                    <span class="trust-card-name">SOC 1 &amp; SOC 2 Type 2</span>
                 </div>
             </div>
+
+            <!-- Partnerships -->
+            <h3 class="trust-section-title">Partnerships and Agreements</h3>
+            <div class="trust-row">
+                <div class="trust-card">
+                    <div class="trust-card-logos">
+                        <svg viewBox="0 0 40 24" fill="currentColor"><path d="M8 14.5c-2.8 0-4.3-1.5-4.3-3.2h2.2c0 .7.8 1.3 2.1 1.3s1.8-.5 1.8-1c0-1.6-5.8-.6-5.8-4C4 5.9 5.5 5 7.8 5c2.5 0 4 1.2 4.1 3h-2.2c0-.6-.7-1.1-1.9-1.1-1 0-1.6.4-1.6.9 0 1.5 5.7.5 5.8 4 0 1.7-1.5 2.7-4 2.7zm9.2-9.3h2.2l-3.8 9.3h-2L9.8 5.2h2.3l2.5 6.5 2.6-6.5zm4.5 0h2.2l-3.8 9.3h-2l-1-2.4 1.1-2.7 1.3 3.2 2.2-7.4zm4.5 0h6.2v1.8h-4v1.9h3.5v1.8h-3.5v2h4v1.8h-6.2V5.2z"/></svg>
+                        <div class="logo-divider"></div>
+                        <svg viewBox="0 0 24 24" fill="currentColor"><text x="3" y="18" font-family="Inter,sans-serif" font-size="18" font-weight="500">G</text></svg>
+                        <div class="logo-divider"></div>
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 20L12 4l6 16M8.5 14h7"/></svg>
+                        <div class="logo-divider"></div>
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 4.8L20 7.6l-4 3.9.9 5.5L12 14.5 7.1 17l.9-5.5-4-3.9 5.6-.8z"/></svg>
+                        <div class="logo-divider"></div>
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 6h16v2H4zm2 4h12v2H6zm2 4h8v2H8z"/></svg>
+                    </div>
+                    <span class="trust-card-name">Secure Cloud Infrastructure</span>
+                </div>
+                <div class="trust-card">
+                    <div class="trust-card-logos">
+                        <svg viewBox="0 0 40 24" fill="currentColor"><path d="M15 4H8L4 20h6l1-4h6l1 4h6L20 4h-5zm-2.5 9.5L15 6l2.5 7.5h-5z"/><text x="26" y="18" font-family="Inter,sans-serif" font-size="5" font-weight="300" fill="currentColor">\</text></svg>
+                        <div class="logo-divider"></div>
+                        <svg viewBox="0 0 28 24" fill="currentColor"><path d="M14 4c-4 0-7.5 2.5-9 6 1.5 3.5 5 6 9 6s7.5-2.5 9-6c-1.5-3.5-5-6-9-6zm0 10c-2.2 0-4-1.8-4-4s1.8-4 4-4 4 1.8 4 4-1.8 4-4 4zm0-6.5c-1.4 0-2.5 1.1-2.5 2.5s1.1 2.5 2.5 2.5 2.5-1.1 2.5-2.5-1.1-2.5-2.5-2.5z"/></svg>
+                    </div>
+                    <span class="trust-card-name">Zero Data Retention Agreement</span>
+                </div>
+            </div>
+
         </div>
     </section>
 
