@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LinqAlpha Hero — 15s Loop</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg: #0F0E0D;
+            --bg-surface: #1a1917;
+            --bg-card: #252320;
+            --bg-input: #1f1d1a;
+            --text: #FAFAF9;
+            --text-muted: #8f8b85;
+            --text-dim: #524f49;
+            --accent: #4ecdc4;
+            --accent-glow: rgba(78, 205, 196, 0.3);
+            --amber: #f0a050;
+            --green: #4caf50;
+            --tw-flag: #de2910;
+            --jp-flag: #bc002d;
+            --kr-flag: #003478;
+            --serif: 'EB Garamond', Georgia, serif;
+            --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            font-family: var(--sans);
+            background: #000;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ===== CONTAINER ===== */
+        .hero-container {
+            width: 1200px;
+            height: 720px;
+            background: var(--bg);
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            box-shadow: 0 0 80px rgba(0,0,0,0.8);
+        }
+
+        /* ===== SIDEBAR ===== */
+        .sidebar {
+            width: 260px;
+            background: var(--bg-surface);
+            border-right: 1px solid #2a2825;
+            padding: 20px 16px;
+            flex-shrink: 0;
+            opacity: 0.5;
+            filter: blur(0.5px);
+        }
+        .sidebar-logo {
+            font-family: var(--sans);
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text);
+            letter-spacing: -0.02em;
+            margin-bottom: 24px;
+            padding: 4px 0;
+        }
+        .sidebar-section-label {
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 10px;
+        }
+        .sidebar-item {
+            font-size: 13px;
+            color: var(--text-muted);
+            padding: 8px 10px;
+            border-radius: 6px;
+            margin-bottom: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .sidebar-item.active {
+            background: var(--bg-card);
+            color: var(--text);
+        }
+        .sidebar-divider {
+            height: 1px;
+            background: #2a2825;
+            margin: 16px 0;
+        }
+
+        /* ===== MAIN AREA ===== */
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Top bar */
+        .topbar {
+            height: 52px;
+            border-bottom: 1px solid #2a2825;
+            display: flex;
+            align-items: center;
+            padding: 0 24px;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+        .topbar-tab {
+            font-size: 13px;
+            color: var(--text-muted);
+            padding: 6px 12px;
+            border-radius: 6px;
+        }
+        .topbar-tab.active {
+            background: var(--bg-card);
+            color: var(--text);
+        }
+        .model-selector {
+            margin-left: auto;
+            font-size: 12px;
+            color: var(--accent);
+            background: rgba(78, 205, 196, 0.1);
+            padding: 4px 10px;
+            border-radius: 4px;
+        }
+
+        /* Chat area */
+        .chat-area {
+            flex: 1;
+            padding: 24px 32px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Query bar */
+        .query-bar {
+            position: absolute;
+            bottom: 24px;
+            left: 32px;
+            right: 32px;
+            background: var(--bg-input);
+            border: 1px solid #33312c;
+            border-radius: 12px;
+            padding: 14px 18px;
+            display: flex;
+            align-items: flex-end;
+            gap: 12px;
+            z-index: 10;
+        }
+        .query-text {
+            flex: 1;
+            font-size: 14px;
+            color: var(--text);
+            line-height: 1.5;
+        }
+        .query-pills {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 2px;
+        }
+        .query-pill {
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 4px;
+            background: var(--bg-card);
+            color: var(--text-muted);
+        }
+        .send-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            cursor: pointer;
+            transition: transform 0.15s, opacity 0.15s;
+        }
+        .send-btn svg { width: 16px; height: 16px; }
+
+        /* ===== ANIMATION LAYERS ===== */
+
+        /* Phase 1: Query visible */
+        .query-content {
+            opacity: 1;
+            transition: opacity 0.3s ease;
+        }
+        .query-content.hidden { opacity: 0; }
+
+        /* Phase 2: Workflow card */
+        .workflow-card {
+            position: absolute;
+            top: 24px;
+            left: 32px;
+            right: 32px;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+        .workflow-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .wf-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .wf-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), #38b2ac);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--serif);
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--bg);
+        }
+        .wf-title {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text);
+        }
+        .wf-spinner {
+            margin-left: auto;
+            width: 16px;
+            height: 16px;
+            border: 2px solid var(--text-dim);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .wf-step {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 0;
+            font-size: 13px;
+            color: var(--text-muted);
+            opacity: 0;
+            transform: translateX(-8px);
+            transition: opacity 0.3s ease, transform 0.3s ease, color 0.3s ease;
+        }
+        .wf-step.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        .wf-step.done { color: var(--text); }
+        .wf-step-icon {
+            width: 18px;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+        .wf-step-icon.loading { color: var(--accent); }
+        .wf-step-icon.check { color: var(--green); }
+        .wf-lang {
+            font-size: 11px;
+            padding: 2px 6px;
+            border-radius: 3px;
+            margin-left: 4px;
+        }
+        .wf-lang.en { background: rgba(78,205,196,0.15); color: var(--accent); }
+        .wf-lang.zh { background: rgba(240,160,80,0.15); color: var(--amber); }
+        .wf-lang.kr { background: rgba(100,150,255,0.15); color: #6496ff; }
+
+        /* Phase 3: Results table */
+        .results-container {
+            position: absolute;
+            top: 200px;
+            left: 32px;
+            right: 32px;
+            opacity: 0;
+            transition: opacity 0.4s ease, right 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .results-container.visible { opacity: 1; }
+
+        .results-header {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 12px;
+        }
+        .results-count {
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .results-table th {
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--text-dim);
+            text-align: left;
+            padding: 8px 12px;
+            border-bottom: 1px solid #2a2825;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+        .results-table td {
+            font-size: 13px;
+            color: var(--text);
+            padding: 10px 12px;
+            border-bottom: 1px solid #1f1d1a;
+        }
+        .results-table tr {
+            opacity: 0;
+            transform: translateY(6px);
+            transition: opacity 0.3s ease, transform 0.3s ease, background 0.2s ease;
+        }
+        .results-table tr.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .results-table tr.hovered {
+            background: rgba(78, 205, 196, 0.06);
+        }
+        .country-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 12px;
+            font-weight: 500;
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+        .country-badge.tw { background: rgba(222,41,16,0.12); color: #e8665a; }
+        .country-badge.jp { background: rgba(188,0,45,0.12); color: #d4627a; }
+        .country-badge.kr { background: rgba(0,52,120,0.12); color: #6496ff; }
+
+        .dc-rev {
+            font-weight: 600;
+            color: var(--accent);
+        }
+
+        /* Phase 4: Source tether panel */
+        .source-panel {
+            position: absolute;
+            top: 53px;
+            right: 0;
+            width: 380px;
+            bottom: 0;
+            background: var(--bg-surface);
+            border-left: 1px solid #2a2825;
+            padding: 24px;
+            transform: translateX(100%);
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 20;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .source-panel.visible {
+            transform: translateX(0);
+        }
+        .source-label {
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 6px;
+        }
+        .source-doc-title {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text);
+            margin-bottom: 4px;
+        }
+        .source-page {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+        }
+        .source-chinese {
+            font-size: 18px;
+            line-height: 1.8;
+            color: var(--text);
+            padding: 16px;
+            background: rgba(240,160,80,0.06);
+            border-left: 3px solid var(--amber);
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 16px;
+            opacity: 0;
+            transform: translateY(8px);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+        .source-chinese.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .source-highlight {
+            background: rgba(240, 160, 80, 0.25);
+            padding: 2px 0;
+        }
+        .source-translation {
+            font-size: 13px;
+            line-height: 1.6;
+            color: var(--text-muted);
+            padding: 12px 16px;
+            background: var(--bg-card);
+            border-radius: 8px;
+            opacity: 0;
+            transition: opacity 0.5s ease 0.3s;
+        }
+        .source-translation.visible { opacity: 1; }
+        .source-translation-label {
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 6px;
+        }
+
+        /* Tether line (canvas overlay) */
+        .tether-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 25;
+        }
+
+        /* ===== FADE OVERLAY ===== */
+        .fade-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg);
+            opacity: 0;
+            transition: opacity 0.6s ease;
+            z-index: 50;
+            pointer-events: none;
+        }
+        .fade-overlay.visible { opacity: 1; }
+
+        /* ===== CURSOR ===== */
+        .fake-cursor {
+            position: absolute;
+            width: 18px;
+            height: 22px;
+            z-index: 30;
+            opacity: 0;
+            transition: left 0.6s cubic-bezier(0.4, 0, 0.2, 1),
+                        top 0.6s cubic-bezier(0.4, 0, 0.2, 1),
+                        opacity 0.3s ease;
+            pointer-events: none;
+        }
+        .fake-cursor.visible { opacity: 1; }
+
+        /* ===== TIMING INDICATOR ===== */
+        .timer-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 2px;
+            background: var(--accent);
+            opacity: 0.4;
+            z-index: 60;
+            width: 0;
+            transition: none;
+        }
+        .timer-bar.running {
+            width: 100%;
+            transition: width 15s linear;
+        }
+    </style>
+</head>
+<body>
+
+<div class="hero-container" id="hero">
+
+    <!-- Sidebar (decorative, blurred) -->
+    <div class="sidebar">
+        <div class="sidebar-logo">linqalpha</div>
+        <div class="sidebar-section-label">Recent</div>
+        <div class="sidebar-item active">Liquid Cooling Supply Chain</div>
+        <div class="sidebar-item">TSMC Capex Analysis Q4</div>
+        <div class="sidebar-item">Samsung HBM Revenue</div>
+        <div class="sidebar-item">Copper Price Sensitivity</div>
+        <div class="sidebar-divider"></div>
+        <div class="sidebar-section-label">Watchlists</div>
+        <div class="sidebar-item">Asia Thermal Mgmt (7)</div>
+        <div class="sidebar-item">AI Infra Supply Chain (12)</div>
+    </div>
+
+    <!-- Main area -->
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-tab active">Research</div>
+            <div class="topbar-tab">Screener</div>
+            <div class="topbar-tab">Briefings</div>
+            <div class="model-selector">Alpha Pro</div>
+        </div>
+
+        <div class="chat-area" id="chatArea">
+
+            <!-- Workflow Card (Phase 2) -->
+            <div class="workflow-card" id="workflowCard">
+                <div class="wf-header">
+                    <div class="wf-icon">a</div>
+                    <div class="wf-title">Company Screener</div>
+                    <div class="wf-spinner" id="wfSpinner"></div>
+                </div>
+                <div class="wf-step" id="wfStep1">
+                    <div class="wf-step-icon loading">&#9679;</div>
+                    Searching FactSet universe
+                </div>
+                <div class="wf-step" id="wfStep2">
+                    <div class="wf-step-icon loading">&#9679;</div>
+                    Parsing filings
+                    <span class="wf-lang en">EN</span>
+                    <span class="wf-lang zh">&#32321;&#20013;</span>
+                    <span class="wf-lang kr">&#54620;&#44397;&#50612;</span>
+                </div>
+                <div class="wf-step" id="wfStep3">
+                    <div class="wf-step-icon loading">&#9679;</div>
+                    Scanning earnings transcripts
+                </div>
+                <div class="wf-step" id="wfStep4">
+                    <div class="wf-step-icon loading">&#9679;</div>
+                    Applying filters
+                </div>
+            </div>
+
+            <!-- Results Table (Phase 3) -->
+            <div class="results-container" id="resultsContainer">
+                <div class="results-header">Screener Results - <span class="results-count">14 companies matched</span></div>
+                <table class="results-table">
+                    <thead>
+                        <tr class="visible" style="opacity:1;transform:none;">
+                            <th style="width:30%">Company</th>
+                            <th style="width:20%">Ticker</th>
+                            <th style="width:20%">Country</th>
+                            <th style="width:15%">DC Rev %</th>
+                            <th style="width:15%">Mkt Cap</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr id="row1">
+                            <td>Asia Vital Components</td>
+                            <td style="font-family:var(--sans);font-weight:500;">3017-TW</td>
+                            <td><span class="country-badge tw">TW</span></td>
+                            <td class="dc-rev" id="dcRevCell">34%</td>
+                            <td style="color:var(--text-muted)">$2.1B</td>
+                        </tr>
+                        <tr id="row2">
+                            <td>Auras Technology</td>
+                            <td style="font-family:var(--sans);font-weight:500;">3324-TW</td>
+                            <td><span class="country-badge tw">TW</span></td>
+                            <td class="dc-rev">28%</td>
+                            <td style="color:var(--text-muted)">$1.4B</td>
+                        </tr>
+                        <tr id="row3">
+                            <td>Nidec Corporation</td>
+                            <td style="font-family:var(--sans);font-weight:500;">6594-JP</td>
+                            <td><span class="country-badge jp">JP</span></td>
+                            <td class="dc-rev">22%</td>
+                            <td style="color:var(--text-muted)">$8.6B</td>
+                        </tr>
+                        <tr id="row4">
+                            <td>Cooler Master</td>
+                            <td style="font-family:var(--sans);font-weight:500;">3013-TW</td>
+                            <td><span class="country-badge tw">TW</span></td>
+                            <td class="dc-rev">41%</td>
+                            <td style="color:var(--text-muted)">$780M</td>
+                        </tr>
+                        <tr id="row5">
+                            <td>High Performance Cooling</td>
+                            <td style="font-family:var(--sans);font-weight:500;">6166-KR</td>
+                            <td><span class="country-badge kr">KR</span></td>
+                            <td class="dc-rev">25%</td>
+                            <td style="color:var(--text-muted)">$620M</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Source Panel (Phase 4) -->
+            <div class="source-panel" id="sourcePanel">
+                <div class="source-label">Source Verification</div>
+                <div class="source-doc-title">Q4 2025 Earnings Call</div>
+                <div class="source-page">Asia Vital Components (3017-TW) - Page 14 / 42</div>
+
+                <div class="source-chinese" id="sourceChinese">
+                    &#8220;...&#25105;&#20497;&#30340;&#28082;&#20919;&#29986;&#21697;&#27611;&#21033;&#29575;&#24050;&#36948;&#21040;<span class="source-highlight">32%</span>&#65292;&#36611;&#21435;&#24180;&#21516;&#26399;&#25552;&#21319;6&#20491;&#30334;&#20998;&#40670;&#12290;&#25105;&#20497;&#38928;&#35336;&#38568;&#33879;GB300&#35330;&#21934;&#37327;&#29986;&#65292;&#27611;&#21033;&#29575;&#23559;&#36914;&#19968;&#27493;&#25913;&#21892;...&#8221;
+                </div>
+
+                <div class="source-translation" id="sourceTranslation">
+                    <div class="source-translation-label">English Translation</div>
+                    "...Our liquid cooling product gross margin has reached <strong>32%</strong>, an increase of 6 percentage points year-over-year. We expect that as GB300 orders reach volume production, margins will further improve..."
+                </div>
+            </div>
+
+            <!-- Tether Line Canvas -->
+            <canvas class="tether-canvas" id="tetherCanvas"></canvas>
+
+            <!-- Query Bar -->
+            <div class="query-bar" id="queryBar">
+                <div style="flex:1;">
+                    <div class="query-pills">
+                        <span class="query-pill">$Ticker</span>
+                        <span class="query-pill">@Sources All</span>
+                    </div>
+                    <div class="query-text" id="queryText">
+                        <span class="query-content" id="queryContent">Screen for Asian liquid cooling suppliers with &gt;20% data center revenue. Market cap $500M-$10B.</span>
+                    </div>
+                </div>
+                <div class="send-btn" id="sendBtn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#0F0E0D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="19" x2="12" y2="5"></line>
+                        <polyline points="5 12 12 5 19 12"></polyline>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Animated cursor -->
+    <svg class="fake-cursor" id="cursor" viewBox="0 0 18 22">
+        <path d="M1 1L1 18L5.5 13.5L10 21L13 19.5L8.5 12L14 11L1 1Z" fill="white" stroke="#0F0E0D" stroke-width="1"/>
+    </svg>
+
+    <!-- Fade overlay for loop transition -->
+    <div class="fade-overlay" id="fadeOverlay"></div>
+
+    <!-- Timer bar -->
+    <div class="timer-bar" id="timerBar"></div>
+</div>
+
+<script>
+    const LOOP_DURATION = 15000;
+    let loopTimeout;
+    let tetherAnimId = null;
+
+    function $(id) { return document.getElementById(id); }
+
+    // ===== TETHER LINE (Canvas) =====
+    function initCanvas() {
+        const canvas = $('tetherCanvas');
+        const chatArea = $('chatArea');
+        canvas.width = chatArea.offsetWidth;
+        canvas.height = chatArea.offsetHeight;
+    }
+
+    function clearTether() {
+        const canvas = $('tetherCanvas');
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (tetherAnimId) { cancelAnimationFrame(tetherAnimId); tetherAnimId = null; }
+    }
+
+    function drawTether(progress) {
+        const canvas = $('tetherCanvas');
+        const ctx = canvas.getContext('2d');
+        const chatArea = $('chatArea');
+        const chatRect = chatArea.getBoundingClientRect();
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Source: "34%" cell
+        const cell = $('dcRevCell');
+        const cellRect = cell.getBoundingClientRect();
+        const x1 = cellRect.right - chatRect.left + 6;
+        const y1 = cellRect.top - chatRect.top + cellRect.height / 2;
+
+        // Target: Chinese text block
+        const chinese = $('sourceChinese');
+        const chRect = chinese.getBoundingClientRect();
+        const x2 = chRect.left - chatRect.left + 10;
+        const y2 = chRect.top - chatRect.top + 30;
+
+        // Control point for curve
+        const cx = (x1 + x2) / 2 + 30;
+        const cy = (y1 + y2) / 2 - 40;
+
+        // Draw path up to progress
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+
+        const steps = Math.floor(progress * 50);
+        for (let i = 1; i <= steps; i++) {
+            const t = i / 50;
+            const px = (1-t)*(1-t)*x1 + 2*(1-t)*t*cx + t*t*x2;
+            const py = (1-t)*(1-t)*y1 + 2*(1-t)*t*cy + t*t*y2;
+            ctx.lineTo(px, py);
+        }
+
+        ctx.strokeStyle = '#4ecdc4';
+        ctx.lineWidth = 2;
+        ctx.shadowColor = 'rgba(78, 205, 196, 0.5)';
+        ctx.shadowBlur = 8;
+        ctx.stroke();
+
+        // Dots at endpoints
+        if (progress > 0.02) {
+            ctx.beginPath();
+            ctx.arc(x1, y1, 5, 0, Math.PI * 2);
+            ctx.fillStyle = '#4ecdc4';
+            ctx.shadowBlur = 12;
+            ctx.fill();
+        }
+        if (progress > 0.95) {
+            ctx.beginPath();
+            ctx.arc(x2, y2, 5, 0, Math.PI * 2);
+            ctx.fillStyle = '#4ecdc4';
+            ctx.fill();
+        }
+    }
+
+    function animateTether() {
+        let start = null;
+        const duration = 800;
+        function tick(ts) {
+            if (!start) start = ts;
+            const p = Math.min((ts - start) / duration, 1);
+            const eased = 1 - Math.pow(1 - p, 3); // ease-out cubic
+            drawTether(eased);
+            if (p < 1) tetherAnimId = requestAnimationFrame(tick);
+        }
+        tetherAnimId = requestAnimationFrame(tick);
+    }
+
+    // ===== RESET =====
+    function resetAll() {
+        $('workflowCard').classList.remove('visible');
+        $('workflowCard').style.opacity = '';
+        $('workflowCard').style.transform = '';
+        $('wfSpinner').style.display = '';
+        ['wfStep1','wfStep2','wfStep3','wfStep4'].forEach(id => {
+            const el = $(id);
+            el.classList.remove('visible', 'done');
+            el.querySelector('.wf-step-icon').className = 'wf-step-icon loading';
+            el.querySelector('.wf-step-icon').innerHTML = '\u25CF';
+        });
+
+        $('resultsContainer').classList.remove('visible');
+        $('resultsContainer').style.right = '';
+        ['row1','row2','row3','row4','row5'].forEach(id => {
+            $(id).classList.remove('visible', 'hovered');
+        });
+
+        $('sourcePanel').classList.remove('visible');
+        $('sourceChinese').classList.remove('visible');
+        $('sourceTranslation').classList.remove('visible');
+
+        $('queryContent').classList.remove('hidden');
+        $('sendBtn').style.transform = '';
+
+        $('cursor').classList.remove('visible');
+        $('fadeOverlay').classList.remove('visible');
+
+        $('timerBar').classList.remove('running');
+        $('timerBar').style.width = '0';
+
+        clearTether();
+    }
+
+    function completeStep(stepId) {
+        const step = $(stepId);
+        step.classList.add('done');
+        const icon = step.querySelector('.wf-step-icon');
+        icon.className = 'wf-step-icon check';
+        icon.innerHTML = '\u2713';
+    }
+
+    function moveCursor(x, y) {
+        $('cursor').style.left = x + 'px';
+        $('cursor').style.top = y + 'px';
+    }
+
+    // ===== MAIN LOOP =====
+    function runLoop() {
+        resetAll();
+        initCanvas();
+
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                $('timerBar').classList.add('running');
+            });
+        });
+
+        const t = (ms, fn) => setTimeout(fn, ms);
+
+        // 0:00 - 0:03: Query → send
+        t(800, () => {
+            $('sendBtn').style.transform = 'scale(0.9)';
+            t(150, () => {
+                $('sendBtn').style.transform = '';
+                $('queryContent').classList.add('hidden');
+            });
+        });
+
+        // 0:03 - 0:07: Workflow
+        t(1400, () => $('workflowCard').classList.add('visible'));
+        t(1800, () => $('wfStep1').classList.add('visible'));
+        t(2600, () => { completeStep('wfStep1'); $('wfStep2').classList.add('visible'); });
+        t(3600, () => { completeStep('wfStep2'); $('wfStep3').classList.add('visible'); });
+        t(4400, () => { completeStep('wfStep3'); $('wfStep4').classList.add('visible'); });
+        t(5000, () => { completeStep('wfStep4'); $('wfSpinner').style.display = 'none'; });
+
+        // 0:07 - 0:10: Results
+        t(5200, () => {
+            $('workflowCard').style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+            $('workflowCard').style.opacity = '0.3';
+            $('workflowCard').style.transform = 'translateY(-10px) scale(0.97)';
+            $('resultsContainer').classList.add('visible');
+        });
+        t(5400, () => $('row1').classList.add('visible'));
+        t(5600, () => $('row2').classList.add('visible'));
+        t(5800, () => $('row3').classList.add('visible'));
+        t(6000, () => $('row4').classList.add('visible'));
+        t(6200, () => $('row5').classList.add('visible'));
+
+        // 0:10: Cursor appears
+        t(7200, () => {
+            const heroRect = $('hero').getBoundingClientRect();
+            const row1Rect = $('row1').getBoundingClientRect();
+            moveCursor(
+                row1Rect.left - heroRect.left + row1Rect.width * 0.55,
+                row1Rect.top - heroRect.top + row1Rect.height / 2
+            );
+            $('cursor').classList.add('visible');
+        });
+        t(7800, () => $('row1').classList.add('hovered'));
+
+        // 0:10.5: Move cursor to 34% cell
+        t(8200, () => {
+            const heroRect = $('hero').getBoundingClientRect();
+            const cellRect = $('dcRevCell').getBoundingClientRect();
+            moveCursor(
+                cellRect.left - heroRect.left + cellRect.width / 2,
+                cellRect.top - heroRect.top + cellRect.height / 2
+            );
+        });
+
+        // 0:11: Source panel slides in, shrink results
+        t(8800, () => {
+            $('resultsContainer').style.right = '412px';
+            $('sourcePanel').classList.add('visible');
+        });
+        t(9200, () => {
+            $('sourceChinese').classList.add('visible');
+            $('cursor').classList.remove('visible');
+        });
+
+        // 0:11.5: Tether line draws
+        t(9600, () => animateTether());
+
+        // 0:12: Translation
+        t(10200, () => $('sourceTranslation').classList.add('visible'));
+
+        // 0:14: Fade out
+        t(13200, () => $('fadeOverlay').classList.add('visible'));
+
+        // 0:14.8: Reset
+        t(14600, () => resetAll());
+
+        loopTimeout = t(15000, runLoop);
+    }
+
+    window.addEventListener('load', () => setTimeout(runLoop, 500));
+    window.addEventListener('resize', initCanvas);
+</script>
+
+</body>
+</html>

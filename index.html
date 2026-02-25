@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LinqAlpha | AI for Global Markets & Research</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* =============================================
+           Harvey-matched design system
+           Body: #0F0E0D | Text: #FAFAF9
+           Gray scale: warm (brown undertone)
+           Serif: EB Garamond (→ HarveySerifFont)
+           Sans: Inter (→ HarveySansFont)
+           Buttons: #FAFAF9 bg, 4px radius
+           ============================================= */
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg: #0F0E0D;
+            --bg-light: #FAFAF9;
+            --bg-gray-100: #f2f1f0;
+            --bg-gray-900: #1F1D1A;
+            --text: #FAFAF9;
+            --text-dark: #0F0E0D;
+            --gray-300: #cccac6;
+            --gray-400: #adaba5;
+            --gray-500: #8f8b85;
+            --gray-600: #706d66;
+            --gray-700: #524f49;
+            --serif: 'EB Garamond', Georgia, serif;
+            --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+
+        body {
+            font-family: var(--sans);
+            background: var(--bg);
+            color: var(--text);
+            overflow-x: hidden;
+        }
+
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+        /* =============================================
+           NAV — Harvey: transparent, minimal
+           ============================================= */
+        nav {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 100;
+            padding: 20px 32px;
+            background: rgba(15, 14, 13, 0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        .nav-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .logo {
+            font-family: var(--sans);
+            font-size: 16px;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            color: var(--text);
+            text-decoration: none;
+        }
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 32px;
+        }
+        .nav-link {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text);
+            text-decoration: none;
+            opacity: 0.7;
+            transition: opacity 300ms ease;
+        }
+        .nav-link:hover { opacity: 1; }
+        .nav-cta {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-dark);
+            background: var(--text);
+            padding: 8px 12px;
+            border-radius: 4px;
+            text-decoration: none;
+            transition: opacity 300ms ease;
+        }
+        .nav-cta:hover { opacity: 0.85; }
+
+        /* =============================================
+           [1] HERO — Harvey: serif 72px / 400 / -0.9px
+           ============================================= */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 160px 32px 100px;
+            position: relative;
+        }
+        .hero h1 {
+            font-family: var(--serif);
+            font-size: clamp(40px, 6vw, 72px);
+            font-weight: 400;
+            letter-spacing: -0.9px;
+            line-height: 1.05;
+            color: var(--text);
+            margin-bottom: 24px;
+        }
+        .hero-sub {
+            font-family: var(--sans);
+            font-size: 20px;
+            font-weight: 400;
+            color: var(--text);
+            line-height: 1.3;
+            max-width: 520px;
+            margin: 0 auto 40px;
+        }
+        .hero-cta {
+            display: inline-block;
+            font-family: var(--sans);
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--text-dark);
+            background: var(--text);
+            padding: 12px 20px;
+            border-radius: 4px;
+            text-decoration: none;
+            transition: opacity 300ms ease;
+        }
+        .hero-cta:hover { opacity: 0.85; }
+
+        /* =============================================
+           [2] LOGO BAR — Harvey: scrolling real logos
+           ============================================= */
+        .logos {
+            padding: 32px 0;
+            border-top: 1px solid rgba(250, 250, 249, 0.06);
+            overflow: hidden;
+        }
+        .logos-track {
+            display: flex;
+            align-items: center;
+            gap: 48px;
+            animation: scroll 30s linear infinite;
+            width: max-content;
+        }
+        .logos-track span {
+            font-family: var(--sans);
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: rgba(250, 250, 249, 0.22);
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        @keyframes scroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* =============================================
+           [3] DEFINITION — Harvey: sans 32px/500
+           Bold claim: #0F0E0D | Muted: #8F8B85
+           On light bg (#FAFAF9)
+           ============================================= */
+        .definition {
+            padding: 120px 32px;
+            background: var(--bg-light);
+        }
+        .definition-inner {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .definition-text {
+            font-family: var(--sans);
+            font-size: clamp(22px, 3vw, 32px);
+            font-weight: 500;
+            letter-spacing: -0.32px;
+            line-height: 1.35;
+        }
+        .definition-text .claim {
+            color: var(--text-dark);
+        }
+        .definition-text .muted {
+            color: var(--gray-500);
+        }
+
+        /* =============================================
+           [4] VIDEO / PRODUCT AREA
+           Like Harvey's video embed on light bg
+           ============================================= */
+        .product-video {
+            padding: 0 32px 80px;
+            background: var(--bg-light);
+            text-align: center;
+        }
+        .video-placeholder {
+            max-width: 960px;
+            margin: 0 auto;
+            aspect-ratio: 16/9;
+            background: var(--bg);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .video-placeholder::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(31,29,26,1) 0%, rgba(15,14,13,1) 100%);
+        }
+        .video-inner {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+        }
+        .video-inner .play-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: rgba(250, 250, 249, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+            backdrop-filter: blur(8px);
+        }
+        .video-inner .play-icon svg {
+            width: 24px;
+            height: 24px;
+            color: var(--text);
+            margin-left: 3px;
+        }
+        .video-inner p {
+            font-size: 14px;
+            color: var(--gray-500);
+        }
+
+        /* =============================================
+           [4b] USE CASES — Harvey: scrolling text
+           on light bg, mixed weights
+           ============================================= */
+        .use-cases {
+            padding: 60px 32px 80px;
+            background: var(--bg-light);
+            text-align: center;
+        }
+        .use-cases-label {
+            font-family: var(--sans);
+            font-size: 20px;
+            font-weight: 500;
+            color: var(--text-dark);
+            margin-bottom: 24px;
+        }
+        .use-cases-list {
+            font-family: var(--serif);
+            font-size: clamp(24px, 3.5vw, 36px);
+            font-weight: 400;
+            line-height: 1.6;
+            color: var(--gray-400);
+        }
+        .use-cases-list span {
+            transition: color 300ms ease;
+            cursor: default;
+        }
+        .use-cases-list span:hover {
+            color: var(--text-dark);
+        }
+        .use-cases-list .active {
+            color: var(--text-dark);
+            font-weight: 500;
+        }
+        .explore-link {
+            display: inline-block;
+            margin-top: 32px;
+            font-size: 14px;
+            font-weight: 400;
+            color: var(--text-dark);
+            text-decoration: none;
+            padding: 8px 12px;
+            border-radius: 4px;
+            border: 1px solid var(--gray-300);
+            transition: border-color 300ms ease;
+        }
+        .explore-link:hover {
+            border-color: var(--text-dark);
+        }
+
+        /* =============================================
+           [5] PILLARS — Editorial, on dark bg
+           Two-column like Harvey's content sections
+           ============================================= */
+        .pillars {
+            background: var(--bg);
+            padding: 100px 32px;
+        }
+        .pillar {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 64px 0;
+            border-top: 1px solid rgba(250, 250, 249, 0.08);
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 48px;
+            align-items: start;
+        }
+        .pillar:first-child {
+            border-top: none;
+        }
+        .pillar-left h3 {
+            font-family: var(--serif);
+            font-size: clamp(24px, 3vw, 32px);
+            font-weight: 400;
+            color: var(--text);
+            letter-spacing: -0.32px;
+            line-height: 1.2;
+            margin-bottom: 12px;
+        }
+        .pillar-left .insight {
+            font-family: var(--sans);
+            font-size: 14px;
+            font-weight: 400;
+            color: var(--gray-500);
+            line-height: 1.6;
+        }
+        .pillar-right p {
+            font-family: var(--sans);
+            font-size: 16px;
+            font-weight: 400;
+            color: var(--gray-400);
+            line-height: 1.75;
+            margin-bottom: 16px;
+        }
+        .pillar-stats {
+            display: flex;
+            gap: 40px;
+            margin-top: 24px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(250, 250, 249, 0.08);
+        }
+        .stat-value {
+            font-family: var(--sans);
+            font-size: 24px;
+            font-weight: 500;
+            color: var(--text);
+            letter-spacing: -0.24px;
+        }
+        .stat-label {
+            font-family: var(--sans);
+            font-size: 12px;
+            font-weight: 400;
+            color: var(--gray-600);
+            margin-top: 4px;
+        }
+
+        /* =============================================
+           [6] TESTIMONIALS — Harvey: carousel,
+           serif 32px/400, NOT italic, on light bg
+           ============================================= */
+        .testimonials {
+            padding: 100px 32px;
+            background: var(--bg-light);
+        }
+        .testimonials-inner {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .testimonial {
+            padding: 48px 0;
+            border-top: 1px solid var(--gray-300);
+        }
+        .testimonial:first-of-type {
+            border-top: none;
+        }
+        .testimonial-quote {
+            font-family: var(--serif);
+            font-size: clamp(22px, 3vw, 32px);
+            font-weight: 400;
+            color: var(--text-dark);
+            line-height: 1.35;
+            margin-bottom: 24px;
+        }
+        .testimonial-attr {
+            display: flex;
+            flex-direction: column;
+        }
+        .testimonial-name {
+            font-family: var(--sans);
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--text-dark);
+        }
+        .testimonial-title {
+            font-family: var(--sans);
+            font-size: 14px;
+            font-weight: 400;
+            color: var(--gray-600);
+            margin-top: 2px;
+        }
+
+        /* =============================================
+           [7] METRICS — Harvey: large numbers + labels
+           ============================================= */
+        .metrics {
+            padding: 80px 32px;
+            background: var(--bg);
+        }
+        .metrics-header {
+            max-width: 1000px;
+            margin: 0 auto 48px;
+        }
+        .metrics-header h3 {
+            font-family: var(--sans);
+            font-size: 32px;
+            font-weight: 500;
+            color: var(--text);
+            letter-spacing: -0.32px;
+        }
+        .metrics-grid {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 32px;
+        }
+        .metric {
+            border-top: 1px solid rgba(250, 250, 249, 0.08);
+            padding-top: 20px;
+        }
+        .metric-label {
+            font-family: var(--sans);
+            font-size: 13px;
+            font-weight: 400;
+            color: var(--gray-600);
+            margin-bottom: 8px;
+        }
+        .metric-value {
+            font-family: var(--sans);
+            font-size: 40px;
+            font-weight: 500;
+            color: var(--text);
+            letter-spacing: -0.5px;
+        }
+
+        /* =============================================
+           [8] TRUST — Harvey: security section
+           badges on dark bg
+           ============================================= */
+        .trust {
+            padding: 80px 32px;
+            background: var(--bg);
+            border-top: 1px solid rgba(250, 250, 249, 0.06);
+        }
+        .trust-inner {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 48px;
+            align-items: start;
+        }
+        .trust-text h3 {
+            font-family: var(--sans);
+            font-size: 32px;
+            font-weight: 500;
+            color: var(--text);
+            letter-spacing: -0.32px;
+            margin-bottom: 16px;
+        }
+        .trust-text p {
+            font-family: var(--sans);
+            font-size: 16px;
+            font-weight: 400;
+            color: var(--gray-500);
+            line-height: 1.6;
+        }
+        .trust-badges {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        .trust-badge {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px;
+            border: 1px solid rgba(250, 250, 249, 0.08);
+            border-radius: 4px;
+        }
+        .trust-badge-icon {
+            width: 32px;
+            height: 32px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .trust-badge-icon svg {
+            width: 20px;
+            height: 20px;
+            color: var(--gray-500);
+        }
+        .trust-badge-name {
+            font-family: var(--sans);
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text);
+        }
+
+        /* =============================================
+           [9] FOOTER CTA — Harvey: serif 24px, minimal
+           ============================================= */
+        .final-cta {
+            padding: 100px 32px;
+            background: var(--bg);
+            text-align: center;
+            border-top: 1px solid rgba(250, 250, 249, 0.06);
+        }
+        .final-cta h2 {
+            font-family: var(--serif);
+            font-size: clamp(22px, 3vw, 28px);
+            font-weight: 400;
+            color: var(--text);
+            margin-bottom: 32px;
+            line-height: 1.3;
+        }
+        .final-cta .cta-btn {
+            display: inline-block;
+            font-family: var(--sans);
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--text-dark);
+            background: var(--text);
+            padding: 12px 20px;
+            border-radius: 4px;
+            text-decoration: none;
+            transition: opacity 300ms ease;
+        }
+        .final-cta .cta-btn:hover { opacity: 0.85; }
+
+        /* =============================================
+           FOOTER
+           ============================================= */
+        footer {
+            padding: 32px;
+            background: var(--bg);
+            border-top: 1px solid rgba(250, 250, 249, 0.06);
+        }
+        .footer-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .footer-copy {
+            font-size: 12px;
+            color: var(--gray-600);
+        }
+        .footer-links { display: flex; gap: 24px; }
+        .footer-links a {
+            font-size: 12px;
+            color: var(--gray-600);
+            text-decoration: none;
+            transition: color 300ms ease;
+        }
+        .footer-links a:hover { color: var(--gray-400); }
+
+        /* =============================================
+           RESPONSIVE
+           ============================================= */
+        @media (max-width: 768px) {
+            .pillar { grid-template-columns: 1fr; gap: 16px; }
+            .trust-inner { grid-template-columns: 1fr; }
+            .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+            .trust-badges { grid-template-columns: 1fr; }
+            .hero { padding: 120px 24px 60px; }
+            nav { padding: 16px 24px; }
+            .nav-links .nav-link { display: none; }
+            .footer-inner { flex-direction: column; gap: 12px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAV -->
+    <nav>
+        <div class="nav-inner">
+            <a href="#" class="logo">LinqAlpha</a>
+            <div class="nav-links">
+                <a href="#product" class="nav-link">Platform</a>
+                <a href="#clients" class="nav-link">Customers</a>
+                <a href="#security" class="nav-link">Security</a>
+                <a href="#cta" class="nav-cta">Request a Demo</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- [1] THE PROMISE -->
+    <section class="hero">
+        <div class="fade-in">
+            <h1>AI for Global Markets<br>& Research</h1>
+            <p class="hero-sub">Gain the information advantage of a global analyst<br>army. Surface the mosaic others miss.</p>
+            <a href="#cta" class="hero-cta">Request a Demo</a>
+        </div>
+    </section>
+
+    <!-- [2] LOGO BAR -->
+    <section class="logos">
+        <div class="logos-track">
+            <span>Forbes</span><span>TechCrunch</span><span>Yahoo Finance</span><span>Global Corporate Venturing</span>
+            <span>Fortune 50 IB</span><span>$300B+ Global Fund</span><span>Global Platform Fund</span><span>Top-Tier Asset Manager</span>
+            <span>Forbes</span><span>TechCrunch</span><span>Yahoo Finance</span><span>Global Corporate Venturing</span>
+            <span>Fortune 50 IB</span><span>$300B+ Global Fund</span><span>Global Platform Fund</span><span>Top-Tier Asset Manager</span>
+        </div>
+    </section>
+
+    <!-- [3] THE DEFINITION -->
+    <section class="definition">
+        <div class="definition-inner fade-in">
+            <p class="definition-text">
+                <span class="claim">LinqAlpha reasons across 60,000+ companies in 50+ countries in their native languages</span><br><span class="muted">- bringing you signals beyond the reach of most of the market.</span>
+            </p>
+        </div>
+    </section>
+
+    <!-- [4] PRODUCT DEMO -->
+    <section class="product-video">
+        <div class="video-placeholder fade-in" style="background:none;">
+            <iframe src="hero.html" style="position:absolute;top:0;left:0;width:100%;height:100%;border:none;border-radius:8px;" loading="lazy" title="LinqAlpha Product Demo"></iframe>
+        </div>
+    </section>
+
+    <!-- [4b] USE CASES -->
+    <section class="use-cases" id="product">
+        <p class="use-cases-label">Investment professionals use LinqAlpha for</p>
+        <div class="use-cases-list">
+            <span>Market Signal Tracking</span><br>
+            <span class="active">Company Screening</span><br>
+            <span>Peer Comparison</span><br>
+            <span class="active">Company Deep Dives</span><br>
+            <span>Industry &amp; Competitor Analysis</span><br>
+            <span>Social Media Trend Analysis</span>
+        </div>
+        <a href="#" class="explore-link">Explore Platform</a>
+    </section>
+
+    <!-- [5] PILLARS -->
+    <section class="pillars">
+        <div class="pillar fade-in">
+            <div class="pillar-left">
+                <h3>Alpha has no<br>language barrier</h3>
+                <p class="insight">You can't be contrarian reading the same English transcripts as everyone else.</p>
+            </div>
+            <div class="pillar-right">
+                <p>Markets are global; most research tools are local. While others wait for English translations, LinqAlpha analyzes raw earnings calls, filings, and local market signals across 50+ countries in real time - in their native languages.</p>
+                <p>Catch the supply chain signal in Taiwan before it hits the guidance in New York.</p>
+                <div class="pillar-stats">
+                    <div>
+                        <div class="stat-value">60,120+</div>
+                        <div class="stat-label">Companies monitored</div>
+                    </div>
+                    <div>
+                        <div class="stat-value">50+</div>
+                        <div class="stat-label">Countries covered</div>
+                    </div>
+                    <div>
+                        <div class="stat-value">Native</div>
+                        <div class="stat-label">Multilingual processing</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="pillar fade-in">
+            <div class="pillar-left">
+                <h3>From data points to<br>high-conviction ideas</h3>
+                <p class="insight">The hardest part isn't finding data - it's building conviction.</p>
+            </div>
+            <div class="pillar-right">
+                <p>Conviction comes from reading all the material, piecing together the various data points, and building up the context that lets you commit capital with confidence. LinqAlpha accelerates every step of that process.</p>
+                <p>Merge your internal research with external sources. Connect proprietary notes with public filings. Build the full context stack that transforms a thesis into a position.</p>
+                <div class="pillar-stats">
+                    <div>
+                        <div class="stat-value">Traceable</div>
+                        <div class="stat-label">Every insight cited to source</div>
+                    </div>
+                    <div>
+                        <div class="stat-value">Connected</div>
+                        <div class="stat-label">Internal + external data</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- [6] TESTIMONIALS -->
+    <section class="testimonials" id="clients">
+        <div class="testimonials-inner">
+            <div class="testimonial fade-in">
+                <p class="testimonial-quote">&ldquo;It's easy to use and outperforms any tool on the market. It delivers precise analysis, cutting down time spent on repetitive tasks so I can focus on strategy.&rdquo;</p>
+                <div class="testimonial-attr">
+                    <span class="testimonial-name">Analyst</span>
+                    <span class="testimonial-title">Fortune 50 Global Investment Bank</span>
+                </div>
+            </div>
+
+            <div class="testimonial fade-in">
+                <p class="testimonial-quote">&ldquo;LinqAlpha has significantly broadened my market research. The multilingual coverage is a game-changer, providing insights in local markets I wouldn't have accessed otherwise.&rdquo;</p>
+                <div class="testimonial-attr">
+                    <span class="testimonial-name">Investor</span>
+                    <span class="testimonial-title">Global Platform Fund</span>
+                </div>
+            </div>
+
+            <div class="testimonial fade-in">
+                <p class="testimonial-quote">&ldquo;It makes investment research faster and analyzing earnings calls effortless. I can cover SMID-cap names with confidence and speed.&rdquo;</p>
+                <div class="testimonial-attr">
+                    <span class="testimonial-name">Investor</span>
+                    <span class="testimonial-title">$300bn Global Long-Only Fund</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- [7] METRICS -->
+    <section class="metrics">
+        <div class="metrics-header fade-in">
+            <h3>Helping investors stay focused and see measurable results</h3>
+        </div>
+        <div class="metrics-grid fade-in">
+            <div class="metric">
+                <p class="metric-label">Companies covered</p>
+                <p class="metric-value">60,120+</p>
+            </div>
+            <div class="metric">
+                <p class="metric-label">Countries</p>
+                <p class="metric-value">50+</p>
+            </div>
+            <div class="metric">
+                <p class="metric-label">Languages processed natively</p>
+                <p class="metric-value">20+</p>
+            </div>
+            <div class="metric">
+                <p class="metric-label">Data sources connected</p>
+                <p class="metric-value">100+</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- [8] TRUST -->
+    <section class="trust" id="security">
+        <div class="trust-inner fade-in">
+            <div class="trust-text">
+                <h3>Enterprise-grade security and controls</h3>
+                <p>LinqAlpha meets the highest industry standards for security and compliance. Built on institutional-grade financial data with full data isolation.</p>
+            </div>
+            <div class="trust-badges">
+                <div class="trust-badge">
+                    <div class="trust-badge-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    </div>
+                    <span class="trust-badge-name">SOC 2 Type II</span>
+                </div>
+                <div class="trust-badge">
+                    <div class="trust-badge-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    </div>
+                    <span class="trust-badge-name">Data Isolation</span>
+                </div>
+                <div class="trust-badge">
+                    <div class="trust-badge-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+                    </div>
+                    <span class="trust-badge-name">FactSet Partner</span>
+                </div>
+                <div class="trust-badge">
+                    <div class="trust-badge-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
+                    </div>
+                    <span class="trust-badge-name">Citation Trail</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- [9] FOOTER CTA -->
+    <section class="final-cta" id="cta">
+        <div class="fade-in">
+            <h2>Where Global Data Becomes<br>Investment Conviction</h2>
+            <a href="#" class="cta-btn">Request a Demo</a>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="footer-inner">
+            <span class="footer-copy">Copyright &copy; 2025 LinqAlpha. All rights reserved.</span>
+            <div class="footer-links">
+                <a href="#">Privacy</a>
+                <a href="#">Terms</a>
+                <a href="#">Security</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const observer = new IntersectionObserver(entries => {
+            entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+        }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+        document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+    </script>
+</body>
+</html>
